@@ -27,7 +27,8 @@ def _get(
     *,
     params: Optional[dict[str, Any]] = None,
 ) -> str:
-    url = f"{DEFAULT_BASE_URL.rstrip('/')}{path}"
+    base_url = (os.getenv("POLYGON_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
+    url = f"{base_url}{path}"
     try:
         with httpx.Client(timeout=15) as client:
             resp = client.get(
