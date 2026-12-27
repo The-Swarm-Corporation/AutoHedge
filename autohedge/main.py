@@ -3,7 +3,7 @@ from pathlib import Path
 from loguru import logger
 from swarms import Conversation
 
-from autohedge.workers import director_agent
+from autohedge.workers import build_director
 
 
 class AutoHedge:
@@ -17,7 +17,7 @@ class AutoHedge:
         name: str = "autohedge",
         description: str = "fully autonomous hedgefund",
         output_dir: str = "outputs",
-        output_file_path: str = None,
+        output_file_path: str | None = None,
         output_type: str = "list",
     ):
         self.name = name
@@ -46,7 +46,8 @@ class AutoHedge:
         self.conversation.add(role="user", content=f"Task: {task}")
 
         try:
-            output = director_agent.run(task=task)
+            director = build_director()
+            output = director.run(task=task)
             self.conversation.add(role="director", content=output)
 
             if self.output_type == "list":
@@ -59,5 +60,5 @@ class AutoHedge:
                 return self.conversation.return_history_as_string()
             return self.conversation.return_messages_as_list()
         except Exception as e:
-            logger.error(f"Error in trading cycle: {str(e)}")
+            logger.error(f"Error in trading cycle: {e!s}")
             raise
